@@ -13,7 +13,6 @@
     if (script != null) {
 	   script = script.trim().replace("\r", "").replace("\n", "\\n\" +\n\"");
     }
-    String outputFile = ElementParameterParser.getValue(node, "__OUTPUT_ZIP_FILE__");
 %>
 	// execute export
 	try {
