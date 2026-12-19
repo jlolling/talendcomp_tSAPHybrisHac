@@ -62,7 +62,8 @@ public class FlexibleSearchRunner extends HybrisHac {
 			if (headers.size() == 0) {
 				throw new Exception("No headers received for query: " + query);
 			}
-			resultset = result.asMap();
+			// keep the header names unchanged, validateOutputVariables compares with the original names
+			resultset = result.asMap(false);
 		}
 	}
 	

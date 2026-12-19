@@ -1,6 +1,7 @@
 package de.jlo.talendcomp.hac;
 
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -20,9 +21,7 @@ public class TestImpexExportRunner {
 	@Before
 	public void readProperties() throws Exception {
 		File f = new File("/var/data/talend/resources/context/hac.properties");
-		if (f.exists() == false) {
-			throw new Exception("Context file does not exist");
-		}
+		assumeTrue("Needs a Hybris system, context file does not exist: " + f, f.exists());
 		InputStream fin = new FileInputStream(f);
 		try {
 			context.load(fin);
