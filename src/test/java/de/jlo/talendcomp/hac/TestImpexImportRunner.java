@@ -2,6 +2,7 @@ package de.jlo.talendcomp.hac;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -11,7 +12,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Properties;
 
-import org.junit.Before;
 import org.junit.Test;
 
 import de.jlo.talendcomp.hac.impex.ImpexImportError;
@@ -35,12 +35,9 @@ public class TestImpexImportRunner {
 
 	private Properties context = new Properties();
 	
-	@Before
-	public void readProperties() throws Exception {
+	private void readProperties() throws Exception {
 		File f = new File("/var/data/talend/resources/context/hac.properties");
-		if (f.exists() == false) {
-			throw new Exception("Context file does not exist");
-		}
+		assumeTrue("Needs a Hybris system, context file does not exist: " + f, f.exists());
 		InputStream fin = new FileInputStream(f);
 		try {
 			context.load(fin);
@@ -87,6 +84,7 @@ public class TestImpexImportRunner {
 	
 	@Test
 	public void testConnectionFailedTest() throws Exception {
+		readProperties();
 		String endpoint = context.getProperty("hac_endpoint");
 		String user = context.getProperty("hac_login");
 		String pw = "xxxx";
@@ -103,6 +101,7 @@ public class TestImpexImportRunner {
 	
 	@Test
 	public void testImpexImport() throws Exception {
+		readProperties();
 		String endpoint = context.getProperty("hac_endpoint");
 		String user = context.getProperty("hac_login");
 		String pw = context.getProperty("hac_password");
@@ -182,6 +181,7 @@ public class TestImpexImportRunner {
 	public void testImportProducts() throws Exception {
 		String[] lines = impexVariantProductData.split("\n");
 		System.out.println(lines.length + " records will be send");
+		readProperties();
 		String endpoint = context.getProperty("hac_endpoint");
 		String user = context.getProperty("hac_login");
 		String pw = context.getProperty("hac_password");

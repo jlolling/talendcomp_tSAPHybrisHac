@@ -6,64 +6,28 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.math.BigDecimal;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
-import org.talend.core.model.metadata.IMetadataColumn;
-import org.talend.core.model.metadata.types.JavaTypesManager;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sun.net.httpserver.HttpServer;
 
-import de.jlo.talendcomp.javajet.JavaSourceCompiler;
 import de.jlo.talendcomp.javajet.JetComponent;
 import de.jlo.talendcomp.javajet.mock.FakeConnection;
 import de.jlo.talendcomp.javajet.mock.FakeMetadataTable;
 import de.jlo.talendcomp.javajet.mock.FakeNode;
-import de.jlo.talendcomp.javajet.mock.FakeProcess;
 
 /**
  * Generates the job code of tSAPHybrisHacFlexibleSearch, compiles it and runs it against
  * a local HTTP server which answers like the Hybris Admin Console.
  */
-public class TestFlexibleSearchGenerated {
+public class TestFlexibleSearchGenerated extends GeneratedJobTestBase {
 
 	private static final String CID = "tSAPHybrisHacFlexibleSearch_1";
-
-	private HttpServer server;
-	private volatile String queryResult;
-	private volatile String authorization;
-
-	@Before
-	public void startServer() throws Exception {
-		server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-		server.createContext("/", exchange -> {
-			exchange.getRequestBody().readAllBytes();
-			authorization = exchange.getRequestHeaders().getFirst("Authorization");
-			boolean execute = exchange.getRequestURI().getPath().endsWith("/flexsearch/execute");
-			byte[] body = (execute ? queryResult : "<html><input name=\"_csrf\" value=\"token\"></html>").getBytes(StandardCharsets.UTF_8);
-			exchange.getResponseHeaders().add("Content-Type", execute ? "application/json;charset=UTF-8" : "text/html;charset=UTF-8");
-			exchange.sendResponseHeaders(200, body.length);
-			exchange.getResponseBody().write(body);
-			exchange.close();
-		});
-		server.start();
-	}
-
-	@After
-	public void stopServer() {
-		server.stop(0);
-	}
 
 	private void setResult(List<String> headers, List<List<String>> rows) throws Exception {
 		Map<String, Object> result = new HashMap<>();
@@ -79,39 +43,17 @@ public class TestFlexibleSearchGenerated {
 	@SuppressWarnings("unchecked")
 	private List<Map<String, Object>> runJob(FakeMetadataTable schema, boolean htaccess, Map<String, Object> globalMap) throws Exception {
 		JetComponent component = JetComponent.load(Paths.get("src/main/components/tSAPHybrisHacFlexibleSearch"));
-		FakeProcess process = new FakeProcess("hac_job");
-		FakeNode node = process.addNode(component.createNode(CID)).setSchema(schema);
-		node.setParam("HYBRIS_ENDPOINT", "\"http://" + server.getAddress().getHostString() + ":" + server.getAddress().getPort() + "/hac\"");
-		node.setParam("HYBRIS_LOGIN", "\"user\"");
-		node.setParam("HYBRIS_PASSWORD", "\"dummy\"");
+		FakeNode node = component.createNode(CID).setSchema(schema);
+		setConnection(node, htaccess);
 		node.setParam("QUERY", "\"SELECT {code} FROM {Product}\"");
-		node.setParam("NEED_HTACCESS_AUTH", htaccess);
-		node.setParam("HTACCESS_LOGIN", "\"ht_user\"");
-		node.setParam("HTACCESS_PASSWORD", "\"ht_dummy\"");
-		FakeNode target = process.addNode(new FakeNode("tLogRow_1", "tLogRow")).setSchema(schema.copy("tLogRow_1"));
+		FakeNode target = new FakeNode("tLogRow_1", "tLogRow").setSchema(schema.copy("tLogRow_1"));
 		FakeConnection.connect(node, target, "row1");
-		StringBuilder fields = new StringBuilder();
-		StringBuilder copy = new StringBuilder();
-		for (IMetadataColumn col : schema.getListColumns()) {
-			fields.append("public ").append(JavaTypesManager.getTypeToGenerate(col.getTalendType(), col.isNullable()))
-					.append(" ").append(col.getLabel()).append(";\n");
-			copy.append("values.put(\"").append(col.getLabel()).append("\", row1.").append(col.getLabel()).append(");\n");
-		}
-		String className = "HacJob" + System.nanoTime();
-		String src = "package jobgen;\nimport java.math.BigDecimal;\nimport java.util.List;\n" // Studio adds these imports too
-				+ "public class " + className + " implements java.util.function.Function<java.util.Map<String, Object>, Object> {\n"
-				+ "public static class row1Struct {\n" + fields + "}\n"
-				+ "public Object apply(java.util.Map<String, Object> globalMap) {\n"
-				+ "try { return run(globalMap); } catch (Exception e) { throw new RuntimeException(e); }\n}\n"
-				+ "private Object run(java.util.Map<String, Object> globalMap) throws Exception {\n"
-				+ "java.util.List<java.util.Map<String, Object>> result = new java.util.ArrayList<>();\n"
-				+ "row1Struct row1 = new row1Struct();\n"
+		return (List<Map<String, Object>>) runJob(struct("row1", schema),
+				"java.util.List<java.util.Map<String, Object>> result = new java.util.ArrayList<>();\n"
 				+ component.generate(JetComponent.BEGIN, node) + "\n"
-				+ "java.util.Map<String, Object> values = new java.util.HashMap<>();\n" + copy + "result.add(values);\n"
+				+ collect("row1", schema)
 				+ component.generate(JetComponent.END, node) + "\n"
-				+ "return result;\n}\n}\n";
-		return (List<Map<String, Object>>) ((Function<Map<String, Object>, Object>) new JavaSourceCompiler()
-				.compile("jobgen." + className, src).getDeclaredConstructor().newInstance()).apply(globalMap);
+				+ "return result;\n", globalMap);
 	}
 
 	@Test

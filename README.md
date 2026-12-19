@@ -53,6 +53,8 @@ The component takes a impex header (can also combined in a very special way with
 
 ### 5.3
 
+**Not tested with a real Hybris system**, because none is available anymore. The components are tested against a local replacement of the HAC. Please report problems as [issue](https://github.com/jlolling/talendcomp_tSAPHybrisHac/issues); [version 5.2](https://github.com/jlolling/talendcomp_tSAPHybrisHac/releases/tag/5.2) is still available.
+
 * JUnit updated to 4.13.2 (only used for the tests).
 * Fixed: without htaccess authentication the connection always failed with a NullPointerException.
 * Fixed: tSAPHybrisHacFlexibleSearch returned null for result columns with upper case letters in the alias (e.g. `AS ProductCode`).
