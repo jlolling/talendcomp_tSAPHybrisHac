@@ -13,7 +13,7 @@ mvn test -Dtest=SomeTest#someMethod   # single test class or method
 ```
 
 Java 17 (`release` in the compiler plugin; needs Talend 8 or Talaxie); `cimt-talendcomp-maven-plugin` 5.0: the components are assembled in the phase `install`, `mvn package` only builds the jar. `custom_component_folder` is defined in `~/.m2/settings.xml`.
-These tests reference local paths, servers or credentials on the author's machine and will likely fail elsewhere: `TestImpexExportRunner`, `TestImpexImportRunner`. Use `-DskipTests` when they are unavailable.
+These tests reference local paths, servers or credentials on the author's machine and will likely fail elsewhere: `TestImpexExportRunner`, `TestImpexImportRunner`. Use `-DskipTests` when they are unavailable. The other tests need no server: `-Dtest='TestTypeUtil,TestTemplates,TestFlexibleSearchGenerated,TestImpexImportError'`; `TestFlexibleSearchGenerated` runs the generated job code against a local HTTP server which answers like the HAC.
 
 ## Structure
 

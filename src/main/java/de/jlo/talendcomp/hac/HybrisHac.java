@@ -46,8 +46,8 @@ public class HybrisHac {
 		}
 		hacUser = hacUser.trim();
 		hacPassword = hacPassword.trim();
-		htAccessUser = htAccessUser.trim();
-		htAccessPassword = htAccessPassword.trim();
+		htAccessUser = htAccessUser != null ? htAccessUser.trim() : null;
+		htAccessPassword = htAccessPassword != null ? htAccessPassword.trim() : null;
 		Credentials htAccess = null;
 		if (htAccessUser != null && htAccessUser.trim().isEmpty() == false) {
 			if (htAccessPassword == null || htAccessPassword.trim().isEmpty()) {

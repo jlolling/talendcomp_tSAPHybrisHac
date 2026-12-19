@@ -48,3 +48,18 @@ The component returns also the correlation keys assigned to the error message wh
 This component use the HAC function to export mass data as csv compressed in a ZIP file.
 The component takes a impex header (can also combined in a very special way with a flexible search to select specific records) and provides the result as ZIP file. This zip file contains 2 files: a csv file and a impex file. The csv file contains the data and the impex file contains the used impex header).
 ![Here an simple example job](https://github.com/jlolling/talendcomp_tSAPHybrisHac/blob/master/doc/tSAPHybrisHacImpexExport_job_design.png)
+
+## Release notes
+
+### 5.3
+
+* JUnit updated to 4.13.2 (only used for the tests).
+* Fixed: without htaccess authentication the connection always failed with a NullPointerException.
+* Fixed: tSAPHybrisHacFlexibleSearch returned null for result columns with upper case letters in the alias (e.g. `AS ProductCode`).
+* tSAPHybrisHacFlexibleSearch and tSAPHybrisHacImpexImportErrors convert the values into the type of the schema column:
+  * **Changed behaviour:** texts which are not a number (e.g. `12abc` or `1,5`) now cause an error instead of null or a wrong number. The decimal separator is a dot, commas are only accepted as thousands separators.
+  * **Changed behaviour:** numbers out of the range of Integer, Long or Short now cause an error instead of a wrong number.
+  * **Changed behaviour:** dates are parsed strictly. `25/12/2024` is no longer read as month 25, a two-digit year no longer leads to the year 24, and the pattern of one column no longer influences other columns.
+  * **Changed behaviour:** `2024-12-25 12:30` is read as hours and minutes instead of minutes and seconds, and a time zone is respected.
+  * **Changed behaviour:** numbers as text are no longer rounded and have no thousands separators: `1234567` instead of `1,234,567`. This affects numeric correlation keys in a String column.
+  * `t` is converted to true instead of false.
