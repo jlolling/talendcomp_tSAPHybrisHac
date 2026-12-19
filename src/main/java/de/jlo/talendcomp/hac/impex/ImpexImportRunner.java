@@ -23,6 +23,7 @@ public class ImpexImportRunner extends HybrisHac {
 	private ImpexDataLine currentDataLine = null;
 	
 	public void addDataRow(String line) {
+		currentDataLine = null; // an empty line will be ignored, also its correlation keys
 		if (line != null && line.trim().isEmpty() == false) {
 			if (line.startsWith(";") == false) {
 				line = ";" + line;
@@ -45,7 +46,7 @@ public class ImpexImportRunner extends HybrisHac {
 		if (key == null || key.trim().isEmpty()) {
 			throw new IllegalArgumentException("key cannot be null or empty");
 		}
-		if (value != null) {
+		if (value != null && currentDataLine != null) {
 			currentDataLine.setCorrelationKey(key, value);
 		}
 	}

@@ -75,7 +75,7 @@ public class TestImpexAndScriptGenerated extends GeneratedJobTestBase {
 		return (List<Map<String, Object>>) runJob(struct("row1", input) + struct("row2", output),
 				"java.util.List<java.util.Map<String, Object>> result = new java.util.ArrayList<>();\n"
 				+ importer.generate(JetComponent.BEGIN, importNode) + "\n"
-				+ "Object[][] data = {{1234567, \"4711;Screw\"}, {1234568, \"4712;Nut & bolt\"}, {1234569, \"4711;Screw\"}};\n"
+				+ "Object[][] data = {{1, null}, {1234567, \"4711;Screw\"}, {1234568, \"4712;Nut & bolt\"}, {2, \" \"}, {1234569, \"4711;Screw\"}};\n"
 				+ "for (Object[] d : data) {\n"
 				+ "row1.product_id = (Integer) d[0]; row1.impex = (String) d[1];\n"
 				+ importer.generate(JetComponent.MAIN, importNode) + "\n}\n"
@@ -91,7 +91,7 @@ public class TestImpexAndScriptGenerated extends GeneratedJobTestBase {
 		importResult = "<html><body><div class=\"impexResult\"><pre></pre></div></body></html>";
 		Map<String, Object> globalMap = new HashMap<>();
 		assertTrue(runImport(globalMap).isEmpty());
-		assertEquals(3, globalMap.get(IMPORT + "_NB_LINE"));
+		assertEquals(5, globalMap.get(IMPORT + "_NB_LINE"));
 		assertEquals(2, globalMap.get(IMPORT + "_NB_LINE_IMPEX"));
 		assertEquals("the same line twice", 1, globalMap.get(IMPORT + "_NB_LINE_REJECTED"));
 		assertEquals(false, globalMap.get(IMPORT + "_HAS_ERRORS"));

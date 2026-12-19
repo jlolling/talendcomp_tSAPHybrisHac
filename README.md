@@ -58,6 +58,7 @@ The component takes a impex header (can also combined in a very special way with
 * JUnit updated to 4.13.2 (only used for the tests).
 * Fixed: without htaccess authentication the connection always failed with a NullPointerException.
 * Fixed: tSAPHybrisHacFlexibleSearch returned null for result columns with upper case letters in the alias (e.g. `AS ProductCode`).
+* Fixed: tSAPHybrisHacImpexImport assigned the correlation keys of an input row without impex data to the previous row, or failed with a NullPointerException if it was the first row. Such rows are now ignored.
 * tSAPHybrisHacFlexibleSearch and tSAPHybrisHacImpexImportErrors convert the values into the type of the schema column:
   * **Changed behaviour:** texts which are not a number (e.g. `12abc` or `1,5`) now cause an error instead of null or a wrong number. The decimal separator is a dot, commas are only accepted as thousands separators.
   * **Changed behaviour:** numbers out of the range of Integer, Long or Short now cause an error instead of a wrong number.
