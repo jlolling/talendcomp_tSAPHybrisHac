@@ -15,6 +15,9 @@ At the moment only the read part is implmented: tSAPHybrisHacFlexibleSearch
 Flexible Search is the query language of Hybris:
 https://help.sap.com/viewer/d0224eca81e249cb821f2cdf45a82ace/6.6.0.0/en-US/8bc399c186691014b8fce25e96614547.html
 
+## Compatibility
+The components work with Talend Studio and with [Talaxie](https://talaxie.github.io/) ([talaxie.deilink.fr](https://talaxie.deilink.fr)), the open source alternative to Talend Studio.
+
 ## Component tSAPHybrisHacFlexibleSearch
 This component reads data from Hybris defined by a Flexible Search query (see doc above).
 
