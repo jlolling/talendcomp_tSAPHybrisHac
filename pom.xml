@@ -7,6 +7,13 @@
 	<version>5.3</version>
 	<name>Hybris Admin Console Interface</name>
 
+	<licenses>
+		<license>
+			<name>The Apache Software License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
+
 	<dependencyManagement>
 		<dependencies>
 			<!-- guava-retrying (via jhac-core) declares an open version range for guava -->
